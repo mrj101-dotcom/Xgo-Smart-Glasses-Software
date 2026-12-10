@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<!-- Garland — v1.1.0 — single file, no external requests, works offline -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Garland Smart Glasses — HUD Demo</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1220; color: #e8eef7; }
+  .demo-banner { background: #f59e0b; color: #111; text-align: center; font-weight: 700; padding: 8px 12px; font-size: 14px; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 22px; margin: 12px 0 4px; }
+  p.sub { color: #9fb0c3; margin: 0 0 20px; }
+  .hud { border: 2px solid #38bdf8; border-radius: 18px; padding: 18px; background: linear-gradient(160deg, #0f2038, #0b1220); }
+  .hud-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .hud-card { flex: 1 1 160px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px; margin: 6px 0; }
+  .hud-card .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7dd3fc; }
+  .hud-card .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .hud-card .detail { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button { background: #0ea5e9; color: #fff; border: 0; border-radius: 999px; padding: 10px 14px; font-size: 14px; cursor: pointer; }
+  button:hover { background: #0284c7; }
+  button.secondary { background: #334155; }
+  button.tour { background: #f59e0b; color: #111; font-weight: 700; }
+  #response { margin-top: 16px; background: #111827; border: 1px solid #374151; border-radius: 12px; padding: 14px; min-height: 64px; font-size: 15px; line-height: 1.5; }
+  #response strong { color: #7dd3fc; }
+  .note { font-size: 13px; color: #94a3b8; margin-top: 16px; line-height: 1.5; }
+  .log { font-size: 12px; color: #64748b; margin-top: 12px; }
+  .settings { margin-top: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 14px; }
+  .settings h2 { font-size: 15px; margin: 0 0 10px; }
+  .settings label { display: block; font-size: 13px; color: #cbd5e1; margin: 8px 0; }
+  .settings input[type="range"] { width: 100%; }
+  .settings select { background: #1e293b; color: #e8eef7; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; }
+  .settings .units { display: flex; gap: 8px; }
+  .settings .units button.active { background: #0ea5e9; }
+  #notes-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #cbd5e1; }
+  #notes-list li { margin: 3px 0; }
+  #timer-display { font-size: 13px; color: #7dd3fc; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="demo-banner">DEMO ONLY — Simulated smart-glasses display. No real glasses, camera, microphone or GPS are used.</div>
+<div class="wrap">
+  <h1>Garland Smart Glasses — HUD Demo</h1>
+  <p class="sub">A single-file demo of what a smart-glasses heads-up display could show. Open this file in any browser — it works offline.</p>
+
+  <div class="hud" id="hud" role="region" aria-label="Simulated heads-up display">
+    <div class="hud-row">
+      <div class="hud-card">
+        <div class="label">Time</div>
+        <div class="value" id="clock">--:--</div>
+        <div class="detail" id="date">—</div>
+      </div>
+      <div class="hud-card">
+        <div class="label">Weather (demo)</div>
+        <div class="value" id="weather-temp">27&deg;C</div>
+        <div class="detail">Partly cloudy, Coolum Beach (demo data)</div>
+      </div>
+      <div class="hud-card">
+        <div class="label">Directions (demo)</div>
+        <div class="value" id="distance">2.1 km</div>
+        <div class="detail" id="distance-detail">Home — 6 min walk, turn left on David Low Way (demo route)</div>
+      </div>
+    </div>
+
+    <div class="buttons" role="group" aria-label="Voice commands">
+      <button data-command="photo">📷 Take a photo</button>
+      <button data-command="time">🕐 What time is it?</button>
+      <button data-command="directions">🧭 Directions home</button>
+      <button data-command="remind">⏰ Remind me</button>
+      <button data-command="weather">🌤️ Weather</button>
+      <button data-command="message">💬 Read my messages</button>
+      <button data-command="translate">🌐 Translate this</button>
+      <button data-command="timer">⏱️ Set a timer</button>
+      <button data-command="note">📝 Take a note</button>
+      <button data-command="music_play" class="secondary">▶️ Play music</button>
+      <button data-command="music_pause" class="secondary">⏸️ Pause music</button>
+      <button data-command="music_next" class="secondary">⏭️ Next track</button>
+      <button data-command="volume_up" class="secondary">🔊 Volume up</button>
+    </div>
+
+    <div id="response" aria-live="polite"><strong>Glasses:</strong> Say “Hey Garland” or tap a button above to try a voice command. This is a simulation — nothing is recorded.</div>
+    <div id="timer-display" aria-live="polite"></div>
+    <ul id="notes-list" aria-label="Demo notes"></ul>
+    <div class="log" id="log">Command log: (none yet)</div>
+
+    <div class="buttons">
+      <button class="tour" id="tour-btn">▶ Quick demo tour</button>
+      <button class="secondary" id="tour-stop" style="display:none">Stop tour</button>
+    </div>
+    <div class="log" id="tour-status"></div>
+
+    <div class="settings" aria-label="Display settings">
+      <h2>⚙️ Settings (demo)</h2>
+      <label>Brightness
+        <input type="range" id="brightness" min="40" max="100" value="100" aria-label="Brightness">
+        <span id="brightness-value">100%</span>
+      </label>
+      <label>Text size
+        <select id="text-size" aria-label="Text size">
+          <option value="small">Small</option>
+          <option value="medium" selected>Medium</option>
+          <option value="large">Large</option>
+        </select>
+      </label>
+      <label>Units</label>
+      <div class="units">
+        <button class="secondary active" id="units-metric" type="button">Metric (°C / km)</button>
+        <button class="secondary" id="units-imperial" type="button">Imperial (°F / mi)</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note"><strong>What this is:</strong> a front-end demo. In a real glasses app, the buttons above would be voice commands, the weather and directions would come from live services, and “take a photo” would use the glasses camera. See README.md and VOICE_COMMANDS.md for how a developer would adapt this.</p>
+  <p class="note"><strong>Privacy:</strong> this demo asks for no camera, microphone, location or account access, and sends nothing anywhere. It runs entirely in your browser. Notes and the timer are kept only in this page — closing the tab clears them.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  function $(id) { return document.getElementById(id); }
+
+  // Live clock (your computer's time — no location is used).
+  function tick() {
+    var now = new Date();
+    var clock = $("clock");
+    var date = $("date");
+    if (clock) clock.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    if (date) date.textContent = now.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // --- Settings: brightness, text size, units (demo only) ---
+  var units = "metric";
+  function applyUnits() {
+    var temp = $("weather-temp");
+    var dist = $("distance");
+    var detail = $("distance-detail");
+    if (units === "imperial") {
+      if (temp) temp.textContent = "81°F";
+      if (dist) dist.textContent = "1.3 mi";
+      if (detail) detail.textContent = "Home — 6 min walk, turn left on David Low Way (demo route)";
+    } else {
+      if (temp) temp.textContent = "27°C";
+      if (dist) dist.textContent = "2.1 km";
+      if (detail) detail.textContent = "Home — 6 min walk, turn left on David Low Way (demo route)";
+    }
+    var m = $("units-metric"), imp = $("units-imperial");
+    if (m) m.classList.toggle("active", units === "metric");
+    if (imp) imp.classList.toggle("active", units === "imperial");
+  }
+  var brightness = $("brightness");
+  if (brightness) {
+    brightness.addEventListener("input", function () {
+      var hud = $("hud");
+      var val = $("brightness-value");
+      if (hud) hud.style.opacity = String(Number(brightness.value) / 100);
+      if (val) val.textContent = brightness.value + "%";
+    });
+  }
+  var textSize = $("text-size");
+  if (textSize) {
+    textSize.addEventListener("change", function () {
+      var hud = $("hud");
+      if (!hud) return;
+      hud.style.fontSize = textSize.value === "large" ? "18px" : textSize.value === "small" ? "13px" : "15px";
+    });
+  }
+  var unitsMetric = $("units-metric"), unitsImperial = $("units-imperial");
+  if (unitsMetric) unitsMetric.addEventListener("click", function () { units = "metric"; applyUnits(); });
+  if (unitsImperial) unitsImperial.addEventListener("click", function () { units = "imperial"; applyUnits(); });
+
+  // --- Demo state: notes, timer, music (all canned / in-page only) ---
+  var notes = [];
+  var timerId = null;
+  var musicState = { playing: false, track: 1, volume: 5 };
+  var TRACKS = ["Late Night House — Track 1 (demo)", "Late Night House — Track 2 (demo)", "Late Night House — Track 3 (demo)"];
+
+  function renderNotes() {
+    var list = $("notes-list");
+    if (!list) return;
+    list.innerHTML = "";
+    notes.forEach(function (n) {
+      var li = document.createElement("li");
+      li.textContent = n;
+      list.appendChild(li);
+    });
+  }
+
+  function setResponse(text) {
+    var el = $("response");
+    if (el) el.textContent = "Glasses: " + text;
+  }
+
+  // Simulated voice-command responses. Demo data only.
+  var RESPONSES = {
+    photo: "Photo saved (simulated). In a real glasses app this would capture from the glasses camera and save it to your phone.",
+    time: null, // filled in live, below
+    directions: "Directions home (demo route): 2.1 km, about 6 minutes on foot. Turn left on David Low Way, then straight to home.",
+    remind: "Reminder set (simulated): “Call Jess back” at 6:00 pm. In a real app this would sync to your phone's reminders.",
+    weather: "Coolum Beach, demo data: 27°C, partly cloudy. UV is very high today — wear a hat and sunscreen.",
+    message: "No new messages in this demo. In a real app this would read your latest message aloud.",
+    translate: "Translation (simulated): “Hello” in French is “Bonjour”, in Spanish “Hola”. In a real app this would translate what you are looking at.",
+    timer: null, // handled specially, below
+    note: null, // handled specially, below
+    music_play: null,
+    music_pause: null,
+    music_next: null,
+    volume_up: null
+  };
+
+  var responseEl = $("response");
+  var logEl = $("log");
+  var log = [];
+
+  function runCommand(name) {
+    var text;
+    if (name === "time") {
+      text = "It is " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " (your device time).";
+    } else if (name === "timer") {
+      text = "Timer set for 10 minutes (simulated demo timer — it counts down on this page only).";
+      startDemoTimer(10 * 60);
+    } else if (name === "note") {
+      var noteText = "Demo note " + (notes.length + 1) + " — “Buy milk” (simulated, kept on this page only).";
+      notes.push(noteText);
+      renderNotes();
+      text = "Note saved (simulated): “Buy milk”. It is shown under the glasses reply and is cleared when you close this page.";
+    } else if (name === "music_play") {
+      musicState.playing = true;
+      text = "Playing " + TRACKS[musicState.track - 1] + " (simulated). Volume " + musicState.volume + "/10.";
+    } else if (name === "music_pause") {
+      musicState.playing = false;
+      text = "Music paused (simulated).";
+    } else if (name === "music_next") {
+      musicState.track = musicState.track % TRACKS.length + 1;
+      text = "Next track (simulated): " + TRACKS[musicState.track - 1] + (musicState.playing ? " — now playing." : " — paused.");
+    } else if (name === "volume_up") {
+      musicState.volume = Math.min(10, musicState.volume + 1);
+      text = "Volume up (simulated): now " + musicState.volume + "/10.";
+    } else {
+      text = RESPONSES[name] || "Sorry, I did not understand that command in this demo.";
+    }
+    setResponse(text);
+    log.push(name);
+    if (log.length > 8) log.shift();
+    if (logEl) logEl.textContent = "Command log: " + log.join(", ");
+    return text;
+  }
+
+  function startDemoTimer(seconds) {
+    var display = $("timer-display");
+    if (timerId) clearInterval(timerId);
+    var remaining = seconds;
+    function show() {
+      var m = Math.floor(remaining / 60), s = remaining % 60;
+      if (display) display.textContent = "⏱️ Timer: " + m + ":" + (s < 10 ? "0" : "") + s + " remaining (demo)";
+    }
+    show();
+    timerId = setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(timerId); timerId = null;
+        if (display) display.textContent = "⏱️ Timer finished (demo).";
+        setResponse("Your 10-minute timer has finished (simulated demo timer).");
+        return;
+      }
+      show();
+    }, 1000);
+  }
+
+  var buttons = document.querySelectorAll("button[data-command]");
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () {
+      runCommand(this.getAttribute("data-command"));
+    });
+  }
+
+  // --- Quick demo tour: cycles through the main screens ---
+  var TOUR = [
+    { name: "time", label: "Step 1 of 6 — Time: your live clock, top left." },
+    { name: "weather", label: "Step 2 of 6 — Weather: demo weather for Coolum Beach." },
+    { name: "directions", label: "Step 3 of 6 — Directions: demo route home, 2.1 km." },
+    { name: "translate", label: "Step 4 of 6 — Translate: a simulated translation." },
+    { name: "timer", label: "Step 5 of 6 — Timer: a simulated 10-minute demo timer." },
+    { name: "music_play", label: "Step 6 of 6 — Music: simulated playback controls. Tour complete — tap again to replay." }
+  ];
+  var tourIndex = 0;
+  var tourTimer = null;
+  function tourStep() {
+    var step = TOUR[tourIndex % TOUR.length];
+    runCommand(step.name);
+    var status = $("tour-status");
+    if (status) status.textContent = step.label;
+    tourIndex += 1;
+    if (tourIndex >= TOUR.length) stopTour();
+  }
+  function stopTour() {
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+    var btn = $("tour-btn"), stop = $("tour-stop");
+    if (btn) btn.style.display = "";
+    if (stop) stop.style.display = "none";
+  }
+  var tourBtn = $("tour-btn");
+  if (tourBtn) {
+    tourBtn.addEventListener("click", function () {
+      tourIndex = 0;
+      tourBtn.style.display = "none";
+      var stop = $("tour-stop");
+      if (stop) stop.style.display = "";
+      tourStep();
+      tourTimer = setInterval(tourStep, 3000);
+    });
+  }
+  var tourStop = $("tour-stop");
+  if (tourStop) tourStop.addEventListener("click", stopTour);
+
+  // Expose a tiny helper for developers testing the demo in a console.
+  window.garlandGlasses = {
+    runCommand: runCommand,
+    commands: Object.keys(RESPONSES),
+    tourSteps: TOUR.map(function (s) { return s.name; }),
+    setUnits: function (u) { units = u; applyUnits(); },
+    getNotes: function () { return notes.slice(); }
+  };
+})();
+</script>
+</body>
+</html>
