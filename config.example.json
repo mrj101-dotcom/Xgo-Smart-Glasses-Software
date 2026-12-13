@@ -1,1 +1,46 @@
-{"demo":true,"demo_route_home":{"distance_km":2.1,"mode":"walk","note":"Demo route only — not live navigation","time_minutes":6},"demo_weather":{"condition":"Partly cloudy","location":"Coolum Beach (demo data)","temperature_c":27,"uv":"Very high (demo)"},"distance_unit":"km","home_address_demo":"Coolum Beach, QLD, Australia (demo text only — replace with your own)","home_label":"Home (demo)","notes":"No real API keys, no personal data, no camera/mic/GPS in this demo. Replace demo values with live services when adapting for real glasses.","price_usd":49,"product":"Garland Smart Glasses Software Starter","temperature_unit":"celsius","units":"metric","voice":{"language":"en-AU","wake_word":"Hey Garland"}}
+{
+  "demo": true,
+  "demo_pin": "1234",
+  "demo_pin_note": "Demo PIN only \u2014 change it here. No biometric data, no fingerprint/face/iris scanning. See BIOMETRIC_NOTE.md.",
+  "demo_route_home": {
+    "distance_km": 2.1,
+    "mode": "walk",
+    "note": "Demo route only \u2014 not live navigation",
+    "time_minutes": 6
+  },
+  "demo_weather": {
+    "condition": "Partly cloudy",
+    "location": "Coolum Beach (demo data)",
+    "temperature_c": 27,
+    "uv": "Very high (demo)"
+  },
+  "distance_unit": "km",
+  "emergency_demo": {
+    "australia_emergency": "000",
+    "lifeline": "13 11 14",
+    "note": "Demo list only \u2014 this product does NOT make a real call or send a real alert.",
+    "support_person": "Call your trusted support person (add their number in your own copy, never in a shared file)."
+  },
+  "gemini": {
+    "api_key": "",
+    "endpoint": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "gemini-3.8-flash",
+    "pro_model": "gemini-3-pro"
+  },
+  "home_address_demo": "Coolum Beach, QLD, Australia (demo text only \u2014 replace with your own)",
+  "home_label": "Home (demo)",
+  "notes": "No real API keys, no personal data, no camera/mic/GPS in this demo. Replace demo values with live services when adapting for real glasses.",
+  "price_usd": 49,
+  "product": "Xgo Smart Glasses Software Starter",
+  "temperature_unit": "celsius",
+  "units": "metric",
+  "version": "1.5.2",
+  "voice": {
+    "language": "en-AU",
+    "wake_word": "Hey Xgo"
+  },
+  "walk_scan": {
+    "demo": true,
+    "note": "Demo scans only \u2014 no camera, no real obstacle detection. Never replaces a cane, guide dog or support person."
+  }
+}

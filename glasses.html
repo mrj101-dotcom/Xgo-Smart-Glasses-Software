@@ -1,51 +1,110 @@
 <!DOCTYPE html>
-<!-- Garland — v1.1.0 — single file, no external requests, works offline -->
+<!-- Xgo — v1.5.2 — single file, no external requests, works offline -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garland Smart Glasses — HUD Demo</title>
+<title>Xgo Smart Glasses — Professional HUD Starter</title>
 <style>
+  :root { --bg: #0b1f3a; --panel: #0f2a4a; --ink: #e8eef7; --muted: #9fb0c3; --accent: #2dd4bf; --accent-dark: #0d9488; --gold: #f5b301; --green: #059669; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #0b1220; color: #e8eef7; }
-  .demo-banner { background: #f59e0b; color: #111; text-align: center; font-weight: 700; padding: 8px 12px; font-size: 14px; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); font-size: 18px; line-height: 1.5; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 4px; }
+  .nav button { background: #0f2a4a; color: #fff; border: 1px solid #14b8a6; }
+  .nav button.active { background: #f5b301; color: #111; border-color: #f5b301; }
+  .screen h2 { font-size: 22px; }
+  .screen h3 { font-size: 19px; margin: 16px 0 6px; }
+  .screen p, .screen li { font-size: 17px; line-height: 1.55; color: #e5e7eb; }
+  .topbar { background: #0f2a4a; border-bottom: 4px solid #f5b301; padding: 14px 16px; }
+  .topbar .inner { max-width: 720px; margin: 0 auto; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .topbar .brand { font-size: 18px; font-weight: 800; letter-spacing: .02em; }
+  .topbar .version { font-size: 13px; font-weight: 700; color: #111; background: #f5b301; border-radius: 999px; padding: 3px 10px; }
+  .section-title { font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 20px 0 8px; }
+  .footer { font-size: 14px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,.12); margin-top: 28px; padding-top: 14px; line-height: 1.6; }
   .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
   h1 { font-size: 22px; margin: 12px 0 4px; }
   p.sub { color: #9fb0c3; margin: 0 0 20px; }
-  .hud { border: 2px solid #38bdf8; border-radius: 18px; padding: 18px; background: linear-gradient(160deg, #0f2038, #0b1220); }
+  .hud { border: 2px solid #2dd4bf; border-radius: 18px; padding: 18px; background: linear-gradient(160deg, #0f2a4a, #0b1f3a); }
   .hud-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .hud-card { flex: 1 1 160px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 12px; margin: 6px 0; }
-  .hud-card .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #7dd3fc; }
+  .hud-card .label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #2dd4bf; }
   .hud-card .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
-  .hud-card .detail { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+  .hud-card .detail { font-size: 15px; color: #cbd5e1; margin-top: 4px; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  button { background: #0ea5e9; color: #fff; border: 0; border-radius: 999px; padding: 10px 14px; font-size: 14px; cursor: pointer; }
-  button:hover { background: #0284c7; }
+  button { background: #0d9488; color: #fff; border: 0; border-radius: 999px; padding: 10px 14px; font-size: 16px; cursor: pointer; }
+  button:hover { background: #0f766e; }
   button.secondary { background: #334155; }
-  button.tour { background: #f59e0b; color: #111; font-weight: 700; }
-  #response { margin-top: 16px; background: #111827; border: 1px solid #374151; border-radius: 12px; padding: 14px; min-height: 64px; font-size: 15px; line-height: 1.5; }
-  #response strong { color: #7dd3fc; }
-  .note { font-size: 13px; color: #94a3b8; margin-top: 16px; line-height: 1.5; }
-  .log { font-size: 12px; color: #64748b; margin-top: 12px; }
+  button.tour { background: #f5b301; color: #111; font-weight: 700; }
+  #response { margin-top: 16px; background: #111827; border: 1px solid #374151; border-radius: 12px; padding: 14px; min-height: 64px; font-size: 17px; line-height: 1.5; }
+  #response strong { color: #2dd4bf; }
+  .note { font-size: 15px; color: #cbd5e1; margin-top: 16px; line-height: 1.5; }
+  .log { font-size: 14px; color: #94a3b8; margin-top: 12px; }
   .settings { margin-top: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 14px; }
   .settings h2 { font-size: 15px; margin: 0 0 10px; }
-  .settings label { display: block; font-size: 13px; color: #cbd5e1; margin: 8px 0; }
+  .settings label { display: block; font-size: 15px; color: #cbd5e1; margin: 8px 0; }
   .settings input[type="range"] { width: 100%; }
   .settings select { background: #1e293b; color: #e8eef7; border: 1px solid #475569; border-radius: 8px; padding: 6px 8px; }
   .settings .units { display: flex; gap: 8px; }
-  .settings .units button.active { background: #0ea5e9; }
-  #notes-list { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: #cbd5e1; }
+  .settings .units button.active { background: #0d9488; }
+  #notes-list { margin: 8px 0 0; padding-left: 18px; font-size: 16px; color: #cbd5e1; }
   #notes-list li { margin: 3px 0; }
-  #timer-display { font-size: 13px; color: #7dd3fc; margin-top: 8px; }
+  #timer-display { font-size: 15px; color: #2dd4bf; margin-top: 8px; }
+
+  .blind-toggle { background: #7c3aed; font-weight: 700; }
+  .blind-toggle.on { background: #059669; }
+  body.blind-on { background: #000; color: #fff; }
+  body.blind-on .hud { border-color: #facc15; background: #000; }
+  body.blind-on .hud-card, body.blind-on #response, body.blind-on .settings { background: #111; border-color: #facc15; }
+  body.blind-on h1 { font-size: 30px; }
+  body.blind-on p.sub, body.blind-on .note, body.blind-on .log { font-size: 17px; color: #e5e7eb; }
+  body.blind-on #response { font-size: 22px; line-height: 1.6; min-height: 90px; }
+  #blind-panel { display: none; margin-top: 16px; border: 3px solid #facc15; border-radius: 14px; padding: 16px; background: #111827; }
+  body.blind-on #blind-panel { display: block; }
+  #blind-panel h2 { font-size: 22px; margin: 0 0 6px; }
+  #blind-panel p { font-size: 17px; line-height: 1.5; color: #e5e7eb; }
+  #blind-panel .buttons button { font-size: 20px; padding: 16px 20px; margin: 6px 4px 6px 0; }
+  #blind-panel .voice-note { font-size: 16px; color: #facc15; }
+
+  /* Demo PIN lock screen — simple 4-digit demo PIN, no biometrics. */
+  #lock-screen { margin-top: 16px; border: 3px solid #f5b301; border-radius: 14px; padding: 18px; background: #111827; text-align: center; }
+  #lock-screen.hidden { display: none; }
+  #lock-screen h2 { font-size: 22px; margin: 0 0 6px; }
+  #lock-screen p { font-size: 14px; color: #cbd5e1; line-height: 1.5; }
+  #pin-display { font-size: 28px; letter-spacing: 12px; margin: 12px 0; min-height: 36px; }
+  .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 8px; justify-content: center; margin: 12px 0; }
+  .pin-pad button { padding: 14px 0; font-size: 20px; }
+  #pin-message { font-size: 15px; min-height: 20px; color: #facc15; }
+  #hud.locked { display: none; }
 </style>
 </head>
 <body>
-<div class="demo-banner">DEMO ONLY — Simulated smart-glasses display. No real glasses, camera, microphone or GPS are used.</div>
+<header class="topbar"><div class="inner"><span class="brand">Xgo Smart Glasses</span><span class="version">v1.5.2 Professional &middot; US$49</span></div></header>
 <div class="wrap">
-  <h1>Garland Smart Glasses — HUD Demo</h1>
-  <p class="sub">A single-file demo of what a smart-glasses heads-up display could show. Open this file in any browser — it works offline.</p>
+  <nav class="nav" aria-label="Sections">
+    <button id="nav-display" type="button" class="active">Display</button>
+    <button id="nav-help" type="button">Help</button>
+    <button id="nav-privacy" type="button">Privacy</button>
+  </nav>
+  <div id="screen-display">
+  <h1>Heads-Up Display Starter</h1>
+  <p class="sub">A single-file heads-up display for smart glasses. Open this file in any browser — it works offline, with no account and no install.</p>
 
-  <div class="hud" id="hud" role="region" aria-label="Simulated heads-up display">
+  <h2 class="section-title">1 &middot; Unlock</h2>
+  <div id="lock-screen" role="region" aria-label="PIN lock screen">
+    <h2>🔒 Locked — PIN</h2>
+    <p>Enter the PIN to unlock the glasses. <strong>PIN: 1234</strong> — change it in <code>config.example.json</code> (<code>demo_pin</code>). PIN lock only — no fingerprint or face unlock. See <code>BIOMETRIC_NOTE.md</code>.</p>
+    <div id="pin-display" aria-live="polite">____</div>
+    <div class="pin-pad" role="group" aria-label="PIN keypad">
+      <button type="button" data-pin="1">1</button><button type="button" data-pin="2">2</button><button type="button" data-pin="3">3</button>
+      <button type="button" data-pin="4">4</button><button type="button" data-pin="5">5</button><button type="button" data-pin="6">6</button>
+      <button type="button" data-pin="7">7</button><button type="button" data-pin="8">8</button><button type="button" data-pin="9">9</button>
+      <button type="button" class="secondary" id="pin-clear">Clear</button><button type="button" data-pin="0">0</button><button type="button" class="secondary" id="pin-back">⌫</button>
+    </div>
+    <p id="pin-message" aria-live="polite"></p>
+  </div>
+
+  <h2 class="section-title">2 &middot; Heads-up display</h2>
+  <div class="hud locked" id="hud" role="region" aria-label="Simulated heads-up display">
     <div class="hud-row">
       <div class="hud-card">
         <div class="label">Time</div>
@@ -53,17 +112,18 @@
         <div class="detail" id="date">—</div>
       </div>
       <div class="hud-card">
-        <div class="label">Weather (demo)</div>
+        <div class="label">Weather</div>
         <div class="value" id="weather-temp">27&deg;C</div>
-        <div class="detail">Partly cloudy, Coolum Beach (demo data)</div>
+        <div class="detail">Partly cloudy, Coolum Beach</div>
       </div>
       <div class="hud-card">
-        <div class="label">Directions (demo)</div>
+        <div class="label">Directions</div>
         <div class="value" id="distance">2.1 km</div>
-        <div class="detail" id="distance-detail">Home — 6 min walk, turn left on David Low Way (demo route)</div>
+        <div class="detail" id="distance-detail">Home — 6 min walk, turn left on David Low Way</div>
       </div>
     </div>
 
+    <h2 class="section-title" style="margin-top:4px">Voice commands</h2>
     <div class="buttons" role="group" aria-label="Voice commands">
       <button data-command="photo">📷 Take a photo</button>
       <button data-command="time">🕐 What time is it?</button>
@@ -78,21 +138,53 @@
       <button data-command="music_pause" class="secondary">⏸️ Pause music</button>
       <button data-command="music_next" class="secondary">⏭️ Next track</button>
       <button data-command="volume_up" class="secondary">🔊 Volume up</button>
+      <button data-command="emergency" style="background:#dc2626;font-weight:700;">🚨 Emergency</button>
+      <button data-command="help">🆘 I need help</button>
     </div>
 
-    <div id="response" aria-live="polite"><strong>Glasses:</strong> Say “Hey Garland” or tap a button above to try a voice command. This is a simulation — nothing is recorded.</div>
+    <div class="settings" style="margin-top:12px" aria-label="Type a command">
+      <label style="margin:0">Type a command — try <strong>help</strong>, <strong>emergency</strong>, <strong>I need help</strong> or <strong>call for help</strong>
+        <span style="display:flex;gap:8px;margin-top:8px"><input id="typed-command" type="text" placeholder="Type a command, e.g. emergency" aria-label="Type a command" style="flex:1;background:#1e293b;color:#e8eef7;border:1px solid #475569;border-radius:8px;padding:10px"><button id="typed-go" type="button">Send</button></span>
+      </label>
+    </div>
+
+    <div id="response" aria-live="polite"><strong>Glasses:</strong> Say “Hey Xgo” or tap a button above to try a voice command. Nothing is recorded.</div>
     <div id="timer-display" aria-live="polite"></div>
-    <ul id="notes-list" aria-label="Demo notes"></ul>
+    <ul id="notes-list" aria-label="Notes"></ul>
     <div class="log" id="log">Command log: (none yet)</div>
 
     <div class="buttons">
-      <button class="tour" id="tour-btn">▶ Quick demo tour</button>
+      <button class="tour" id="tour-btn">▶ Quick tour</button>
       <button class="secondary" id="tour-stop" style="display:none">Stop tour</button>
+      <button class="secondary" id="lock-btn" type="button">🔒 Lock glasses</button>
+    </div>
+    <div class="buttons">
+      <button class="blind-toggle" id="blind-toggle" type="button" aria-pressed="false">♿ Blind Mode: Off</button>
+      <button class="secondary" id="voice-toggle" type="button" aria-pressed="true">🔊 Voice: On</button>
+    </div>
+
+    <div id="blind-panel" role="region" aria-label="Blind Mode — spoken scene descriptions">
+      <h2>Blind Mode — spoken help</h2>
+      <p>Tap a big button. <strong>Walk Scan</strong> speaks a scan of what is ahead — for example “Clear ahead” or “A chair is 2 steps ahead on your left”. The glasses will <strong>speak</strong> the answer out loud (if your browser has a voice) and show it in large text. These are <strong>sample scenes</strong> — no camera is used, and nobody is recognised or identified.</p>
+      <p class="voice-note" id="voice-status">Voice read-aloud: on (browser voice, if available).</p>
+      <div class="buttons" role="group" aria-label="Blind Mode buttons">
+        <button data-blind="around">👀 What is around me?</button>
+        <button data-blind="person">🧍 Is anyone near me?</button>
+        <button data-blind="ahead">🚶 What is ahead of me?</button>
+        <button data-blind="scan">🔍 Scan Ahead — Walk Scan</button>
+        <button data-blind="door">🚪 Where is the door?</button>
+        <button data-blind="time">🕐 What time is it?</button>
+        <button data-blind="help">🆘 I need help</button>
+        <button data-blind="emergency" style="background:#dc2626;font-size:22px;padding:18px 22px;">🚨 EMERGENCY / HELP</button>
+      </div>
+      <p><strong>Emergency:</strong> the big red <strong>EMERGENCY / HELP</strong> button tells you to call <strong>000</strong> (Australia) and to tell a trusted person near you. It does <strong>not</strong> make a real call, send a real alert, or contact any service — you, or a person near you, must call. See EMERGENCY.md.</p>
+      <p><strong>Walk Scan does not detect real obstacles.</strong> It only speaks sample scans — it cannot see a real chair, step or doorway, and it never replaces a cane, a guide dog, or a support person. See WALK_SCAN.md.</p>
+      <p>Blind Mode does <strong>not</strong> recognise or name any person. It only says whether a sample person is nearby — never who they are.</p>
     </div>
     <div class="log" id="tour-status"></div>
 
     <div class="settings" aria-label="Display settings">
-      <h2>⚙️ Settings (demo)</h2>
+      <h2>⚙️ Settings</h2>
       <label>Brightness
         <input type="range" id="brightness" min="40" max="100" value="100" aria-label="Brightness">
         <span id="brightness-value">100%</span>
@@ -112,8 +204,42 @@
     </div>
   </div>
 
-  <p class="note"><strong>What this is:</strong> a front-end demo. In a real glasses app, the buttons above would be voice commands, the weather and directions would come from live services, and “take a photo” would use the glasses camera. See README.md and VOICE_COMMANDS.md for how a developer would adapt this.</p>
-  <p class="note"><strong>Privacy:</strong> this demo asks for no camera, microphone, location or account access, and sends nothing anywhere. It runs entirely in your browser. Notes and the timer are kept only in this page — closing the tab clears them.</p>
+  <p class="note"><strong>What this is:</strong> in a full glasses app, the buttons above would be voice commands, the weather and directions would come from live services, and “take a photo” would use the glasses camera. See README.md and VOICE_COMMANDS.md for how a developer would adapt this.</p>
+  <p class="note"><strong>Blind Mode:</strong> a spoken, large-text mode for people who are blind or have low vision. It describes sample scenes out loud — for example “a person is in front of you” or “a doorway is ahead” — and never identifies anyone by name. No camera, no face recognition, no real people. See BLIND_MODE.md.</p>
+  <p class="note"><strong>PIN unlock:</strong> the glasses start locked. Enter the PIN <strong>1234</strong> to unlock. This is a PIN lock only — there is <strong>no biometric scanner</strong> (no fingerprint, face or iris), and no biometric data is collected or stored. See BIOMETRIC_NOTE.md.</p>
+  <p class="footer">Xgo Smart Glasses Software Starter &middot; v1.5.2 Professional &middot; US$49 one-off &middot; No glasses hardware, camera, microphone, GPS or account is used. No face recognition, no biometric data, no identification of any person. See README.md, PROFESSIONAL.md, BLIND_MODE.md and BIOMETRIC_NOTE.md.</p>
+  <p class="note"><strong>Privacy:</strong> this app asks for no camera, microphone, location or account access, and sends nothing anywhere. It runs entirely in your browser. Notes and the timer are kept only in this page — closing the tab clears them.</p>
+  </div>
+  <section id="screen-help" class="screen" style="display:none">
+    <h2>Help — how to use the glasses</h2>
+    <h3>Unlock</h3>
+    <p>The glasses start locked. Enter the PIN <strong>1234</strong> on the keypad to unlock. You can change the PIN in <code>config.example.json</code> (<code>demo_pin</code>). Three wrong PINs lock the keypad for 10 seconds. Tap <strong>Lock glasses</strong> to lock them again.</p>
+    <h3>Voice commands</h3>
+    <p>Tap a command button, or type a command in the “Type a command” box — try <strong>help</strong>, <strong>emergency</strong>, <strong>what time is it</strong>, <strong>weather</strong>, <strong>directions home</strong>, <strong>take a photo</strong>, <strong>remind me</strong>, <strong>translate this</strong>, <strong>set a timer</strong>, <strong>take a note</strong>, or <strong>play music</strong>. The full list is in VOICE_COMMANDS.md.</p>
+    <h3>Music</h3>
+    <p><strong>Play music</strong>, <strong>Pause music</strong>, <strong>Next track</strong> and <strong>Volume up</strong> control the built-in music controls.</p>
+    <h3>Quick tour</h3>
+    <p><strong>Quick tour</strong> steps through time, weather, directions, translate, timer and music, one step every 3 seconds. Press <strong>Stop tour</strong> to stop it.</p>
+    <h3>Settings</h3>
+    <p>Adjust <strong>brightness</strong>, <strong>text size</strong> and <strong>units</strong> (metric °C/km or imperial °F/mi) in the Settings panel on the display.</p>
+    <h3>Blind Mode</h3>
+    <p>Tap <strong>Blind Mode</strong> for large text and spoken answers. Big buttons ask what is around you, if anyone is near, what is ahead, where the door is, and what time it is. <strong>Walk Scan</strong> speaks a scan of what is ahead. Blind Mode never names any person. See BLIND_MODE.md and WALK_SCAN.md.</p>
+    <h3>Emergency</h3>
+    <p>The red <strong>Emergency</strong> button, or saying <strong>“help”</strong> or <strong>“emergency”</strong>, shows what to do in an emergency: call <strong>000</strong> (Australia) and tell a trusted person near you. It does <strong>not</strong> make a call or send an alert — you, or a person near you, must call. See EMERGENCY.md.</p>
+  </section>
+  <section id="screen-privacy" class="screen" style="display:none">
+    <h2>Privacy</h2>
+    <p>Xgo Smart Glasses needs <strong>no account, no sign-in and no subscription</strong>.</p>
+    <ul>
+      <li><strong>No camera, microphone, GPS or account is used.</strong></li>
+      <li><strong>No tracking:</strong> nothing you say, type or tap is sent anywhere.</li>
+      <li><strong>On this device only:</strong> notes and the timer are kept only on this page, and are cleared when you close it.</li>
+      <li><strong>No face recognition, no biometric data, no identification of any person.</strong></li>
+      <li><strong>Works offline:</strong> no internet connection is needed.</li>
+    </ul>
+    <p><strong>Safety:</strong> the Emergency button does not make a real call or send a real alert — you, or a person near you, must call 000. Walk Scan does not detect real obstacles and never replaces a cane, a guide dog, or a support person.</p>
+    <p>To build a real glasses app, a developer would add live services with the wearer’s own accounts — see README.md and PROFESSIONAL.md.</p>
+  </section>
 </div>
 
 <script>
@@ -142,11 +268,11 @@
     if (units === "imperial") {
       if (temp) temp.textContent = "81°F";
       if (dist) dist.textContent = "1.3 mi";
-      if (detail) detail.textContent = "Home — 6 min walk, turn left on David Low Way (demo route)";
+      if (detail) detail.textContent = "Home — 6 min walk, turn left on David Low Way";
     } else {
       if (temp) temp.textContent = "27°C";
       if (dist) dist.textContent = "2.1 km";
-      if (detail) detail.textContent = "Home — 6 min walk, turn left on David Low Way (demo route)";
+      if (detail) detail.textContent = "Home — 6 min walk, turn left on David Low Way";
     }
     var m = $("units-metric"), imp = $("units-imperial");
     if (m) m.classList.toggle("active", units === "metric");
@@ -177,7 +303,7 @@
   var notes = [];
   var timerId = null;
   var musicState = { playing: false, track: 1, volume: 5 };
-  var TRACKS = ["Late Night House — Track 1 (demo)", "Late Night House — Track 2 (demo)", "Late Night House — Track 3 (demo)"];
+  var TRACKS = ["Late Night House — Track 1", "Late Night House — Track 2", "Late Night House — Track 3"];
 
   function renderNotes() {
     var list = $("notes-list");
@@ -195,15 +321,19 @@
     if (el) el.textContent = "Glasses: " + text;
   }
 
-  // Simulated voice-command responses. Demo data only.
+  // Emergency message — shared by the voice command, the typed command and
+  // the Blind Mode EMERGENCY / HELP button. Demo only: it does NOT make a
+  // real call, send a real alert, or contact any service.
+  var EMERGENCY_TEXT = "EMERGENCY — this does NOT make a call. If you are in danger, call 000 now, Australia. Tell a trusted person near you. Services: 000 for emergency, Lifeline 13 11 14, or call your support person. This cannot call anyone for you — you, or a person near you, must make the call.";
+
   var RESPONSES = {
-    photo: "Photo saved (simulated). In a real glasses app this would capture from the glasses camera and save it to your phone.",
+    photo: "Photo saved. In a full glasses app this would capture from the glasses camera and save it to your phone.",
     time: null, // filled in live, below
-    directions: "Directions home (demo route): 2.1 km, about 6 minutes on foot. Turn left on David Low Way, then straight to home.",
-    remind: "Reminder set (simulated): “Call Jess back” at 6:00 pm. In a real app this would sync to your phone's reminders.",
-    weather: "Coolum Beach, demo data: 27°C, partly cloudy. UV is very high today — wear a hat and sunscreen.",
-    message: "No new messages in this demo. In a real app this would read your latest message aloud.",
-    translate: "Translation (simulated): “Hello” in French is “Bonjour”, in Spanish “Hola”. In a real app this would translate what you are looking at.",
+    directions: "Directions home: 2.1 km, about 6 minutes on foot. Turn left on David Low Way, then straight to home.",
+    remind: "Reminder set: “Call Jess back” at 6:00 pm. In a full app this would sync to your phone's reminders.",
+    weather: "Coolum Beach: 27°C, partly cloudy. UV is very high today — wear a hat and sunscreen.",
+    message: "No new messages. In a full app this would read your latest message aloud.",
+    translate: "Translation: “Hello” in French is “Bonjour”, in Spanish “Hola”. In a full app this would translate what you are looking at.",
     timer: null, // handled specially, below
     note: null, // handled specially, below
     music_play: null,
@@ -218,30 +348,39 @@
 
   function runCommand(name) {
     var text;
+    if (name === "emergency" || name === "help") {
+      text = EMERGENCY_TEXT;
+      speak(text); // spoken out loud too, if the browser has a voice
+      setResponse(text);
+      log.push(name);
+      if (log.length > 8) log.shift();
+      if (logEl) logEl.textContent = "Command log: " + log.join(", ");
+      return text;
+    }
     if (name === "time") {
       text = "It is " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " (your device time).";
     } else if (name === "timer") {
-      text = "Timer set for 10 minutes (simulated demo timer — it counts down on this page only).";
+      text = "Timer set for 10 minutes. It counts down on this page only.";
       startDemoTimer(10 * 60);
     } else if (name === "note") {
-      var noteText = "Demo note " + (notes.length + 1) + " — “Buy milk” (simulated, kept on this page only).";
+      var noteText = "Note " + (notes.length + 1) + " — “Buy milk” (kept on this page only).";
       notes.push(noteText);
       renderNotes();
-      text = "Note saved (simulated): “Buy milk”. It is shown under the glasses reply and is cleared when you close this page.";
+      text = "Note saved: “Buy milk”. It is shown under the glasses reply and is cleared when you close this page.";
     } else if (name === "music_play") {
       musicState.playing = true;
-      text = "Playing " + TRACKS[musicState.track - 1] + " (simulated). Volume " + musicState.volume + "/10.";
+      text = "Playing " + TRACKS[musicState.track - 1] + ". Volume " + musicState.volume + "/10.";
     } else if (name === "music_pause") {
       musicState.playing = false;
-      text = "Music paused (simulated).";
+      text = "Music paused.";
     } else if (name === "music_next") {
       musicState.track = musicState.track % TRACKS.length + 1;
-      text = "Next track (simulated): " + TRACKS[musicState.track - 1] + (musicState.playing ? " — now playing." : " — paused.");
+      text = "Next track: " + TRACKS[musicState.track - 1] + (musicState.playing ? " — now playing." : " — paused.");
     } else if (name === "volume_up") {
       musicState.volume = Math.min(10, musicState.volume + 1);
-      text = "Volume up (simulated): now " + musicState.volume + "/10.";
+      text = "Volume up: now " + musicState.volume + "/10.";
     } else {
-      text = RESPONSES[name] || "Sorry, I did not understand that command in this demo.";
+      text = RESPONSES[name] || "Sorry, I did not understand that command. Try one of the buttons above.";
     }
     setResponse(text);
     log.push(name);
@@ -256,20 +395,63 @@
     var remaining = seconds;
     function show() {
       var m = Math.floor(remaining / 60), s = remaining % 60;
-      if (display) display.textContent = "⏱️ Timer: " + m + ":" + (s < 10 ? "0" : "") + s + " remaining (demo)";
+      if (display) display.textContent = "⏱️ Timer: " + m + ":" + (s < 10 ? "0" : "") + s + " remaining";
     }
     show();
     timerId = setInterval(function () {
       remaining -= 1;
       if (remaining <= 0) {
         clearInterval(timerId); timerId = null;
-        if (display) display.textContent = "⏱️ Timer finished (demo).";
-        setResponse("Your 10-minute timer has finished (simulated demo timer).");
+        if (display) display.textContent = "⏱️ Timer finished.";
+        setResponse("Your 10-minute timer has finished.");
         return;
       }
       show();
     }, 1000);
   }
+
+  // Typed commands: match what the wearer types (or would say) to a command.
+  // Emergency phrases always trigger the emergency screen, wherever they appear.
+  var TYPED_COMMANDS = [
+    { words: ["emergency", "i need help", "call for help", "help", "call 000", "i need help please"], run: "emergency" },
+    { words: ["what time is it", "time"], run: "time" },
+    { words: ["weather", "what is the weather"], run: "weather" },
+    { words: ["directions home", "directions"], run: "directions" },
+    { words: ["translate", "translate this"], run: "translate" },
+    { words: ["timer", "set a timer"], run: "timer" },
+    { words: ["take a note", "note"], run: "note" },
+    { words: ["take a photo", "photo"], run: "photo" },
+    { words: ["remind me", "remind"], run: "remind" },
+    { words: ["read my messages", "messages", "message"], run: "message" },
+    { words: ["play music", "play"], run: "music_play" },
+    { words: ["pause music", "pause"], run: "music_pause" },
+    { words: ["next track", "next"], run: "music_next" },
+    { words: ["volume up", "louder"], run: "volume_up" }
+  ];
+  function matchTypedCommand(raw) {
+    var t = String(raw || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    if (!t) return null;
+    for (var i = 0; i < TYPED_COMMANDS.length; i++) {
+      var entry = TYPED_COMMANDS[i];
+      for (var j = 0; j < entry.words.length; j++) {
+        if (t === entry.words[j] || t.indexOf(entry.words[j]) !== -1) return entry.run;
+      }
+    }
+    return null;
+  }
+  function runTypedCommand() {
+    var input = $("typed-command");
+    if (!input) return;
+    var raw = input.value;
+    var cmd = matchTypedCommand(raw);
+    if (cmd) { runCommand(cmd); }
+    else { setResponse("Sorry, I did not understand \"" + raw + "\". Try \"help\", \"emergency\", \"what time is it\" or \"weather\"."); }
+    input.value = "";
+  }
+  var typedGo = $("typed-go");
+  if (typedGo) typedGo.addEventListener("click", runTypedCommand);
+  var typedInput = $("typed-command");
+  if (typedInput) typedInput.addEventListener("keydown", function (e) { if (e && e.key === "Enter") runTypedCommand(); });
 
   var buttons = document.querySelectorAll("button[data-command]");
   for (var i = 0; i < buttons.length; i++) {
@@ -278,14 +460,171 @@
     });
   }
 
+  // --- Demo PIN unlock. Simple 4-digit demo PIN only — NO biometrics.
+  // Default PIN is "1234" (change it in config.example.json, "demo_pin").
+  // Nothing is stored anywhere: the PIN lives only in this page, and
+  // unlocking only shows the demo HUD. This is not security for real
+  // glasses — see BIOMETRIC_NOTE.md. ---
+  var DEMO_PIN = "1234";
+  var pinEntry = "";
+  var pinFails = 0;
+  var pinLockedOut = false;
+  function renderPin() {
+    var d = $("pin-display");
+    if (d) d.textContent = "•".repeat(pinEntry.length) + "_".repeat(4 - pinEntry.length);
+  }
+  function pinMsg(text) { var m = $("pin-message"); if (m) m.textContent = text; }
+  function unlockGlasses() {
+    var lock = $("lock-screen"), hud = $("hud");
+    if (lock) lock.classList.add("hidden");
+    if (hud) hud.classList.remove("locked");
+    pinEntry = ""; pinFails = 0; renderPin();
+    setResponse("Glasses unlocked. Tap a voice-command button above to try a command.");
+  }
+  function lockGlasses() {
+    var lock = $("lock-screen"), hud = $("hud");
+    if (lock) lock.classList.remove("hidden");
+    if (hud) hud.classList.add("locked");
+    pinEntry = ""; renderPin(); pinMsg("");
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  function pinDigit(digit) {
+    if (pinLockedOut) return;
+    if (pinEntry.length >= 4) return;
+    pinEntry += digit;
+    renderPin();
+    if (pinEntry.length === 4) {
+      if (pinEntry === DEMO_PIN) {
+        pinMsg("Unlocked — welcome back.");
+        unlockGlasses();
+      } else {
+        pinFails += 1;
+        pinEntry = ""; renderPin();
+        if (pinFails >= 3) {
+          pinLockedOut = true;
+          pinMsg("Wrong PIN 3 times. Locked out — wait 10 seconds, then try again. (PIN is 1234.)");
+          setTimeout(function () { pinLockedOut = false; pinFails = 0; pinMsg("Try again — PIN is 1234."); }, 10000);
+        } else {
+          pinMsg("Wrong PIN — try again. (" + pinFails + " of 3 tries. PIN is 1234.)");
+        }
+      }
+    }
+  }
+  var pinButtons = document.querySelectorAll("button[data-pin]");
+  for (var p = 0; p < pinButtons.length; p++) {
+    pinButtons[p].addEventListener("click", function () { pinDigit(this.getAttribute("data-pin")); });
+  }
+  var pinClear = $("pin-clear");
+  if (pinClear) pinClear.addEventListener("click", function () { pinEntry = ""; renderPin(); pinMsg(""); });
+  var pinBack = $("pin-back");
+  if (pinBack) pinBack.addEventListener("click", function () { pinEntry = pinEntry.slice(0, -1); renderPin(); });
+  var lockBtn = $("lock-btn");
+  if (lockBtn) lockBtn.addEventListener("click", lockGlasses);
+  // Start locked, even if the HTML class is ever removed by mistake.
+  (function () { var hud = $("hud"), lock = $("lock-screen"); if (hud) hud.classList.add("locked"); if (lock) lock.classList.remove("hidden"); })();
+  renderPin();
+
+  // --- Blind Mode: spoken demo scene descriptions. NO camera, NO face
+  // recognition, NO identification. All scenes are made-up demo text.
+  // It only says a person is nearby — never who they are. ---
+  var blindMode = false;
+  var voiceOn = true;
+  var blindIndex = 0;
+  var BLIND_SCENES = [
+    "Around you: a table is on your left, a chair is on your right, and a doorway is straight ahead. Nothing is in your way.",
+    "Around you: you are in a hallway. A wall is on your left, an open doorway is on your right, and the floor ahead is clear.",
+    "Around you: you are in a kitchen. A bench is in front of you, a fridge is on your left, and a chair is behind you."
+  ];
+  var BLIND_PERSON = [
+    "Someone is near you: a person is in front of you, about two steps away. I do not know who they are, and I am not identifying them.",
+    "Someone is near you: a person is on your left, about three steps away. I do not know who they are.",
+    "No one is near you right now. You are on your own right now."
+  ];
+  var WALK_SCAN = [
+    "Walk Scan: clear ahead. The way is clear for about five steps.",
+    "Walk Scan: a chair is 2 steps ahead, on your left. Step to the right to go around it.",
+    "Walk Scan: a doorway is ahead, about four steps away, straight ahead.",
+    "Walk Scan: steps down ahead — take care. Stop, and ask a person nearby or your support person for help.",
+    "Walk Scan: a table is ahead, on your right, about three steps away."
+  ];
+  var BLIND_AHEAD = [
+    "Ahead of you: a doorway is ahead, about four steps away. The way is clear.",
+    "Ahead of you: a chair is ahead, on your left. Step to the right to go around it.",
+    "Ahead of you: a wall is ahead. Turn left to find the doorway."
+  ];
+  function speak(text) {
+    // Browser speech only, guarded: if there is no voice, show the text.
+    // Speaks whenever voice is on — Blind Mode and voice commands both use it.
+    if (!voiceOn) return;
+    try {
+      if (typeof window !== "undefined" && window.speechSynthesis && window.speechSynthesis.speak) {
+        window.speechSynthesis.cancel();
+        var u = new window.SpeechSynthesisUtterance(text);
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (e) { /* no voice available — on-screen text is the fallback */ }
+  }
+  function blindSay(text) {
+    setResponse(text);
+    speak(text);
+    return text;
+  }
+  function runBlind(kind) {
+    var text;
+    if (kind === "around") { text = BLIND_SCENES[blindIndex % BLIND_SCENES.length]; blindIndex += 1; }
+    else if (kind === "person") { text = BLIND_PERSON[blindIndex % BLIND_PERSON.length]; blindIndex += 1; }
+    else if (kind === "ahead") { text = BLIND_AHEAD[blindIndex % BLIND_AHEAD.length]; blindIndex += 1; }
+    else if (kind === "scan") { text = WALK_SCAN[blindIndex % WALK_SCAN.length]; blindIndex += 1; }
+    else if (kind === "door") { text = "The door is ahead of you, on your right, about three steps away."; }
+    else if (kind === "time") { text = "It is " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " (your device time)."; }
+    else if (kind === "help") { text = "Help: stay where you are and call out to a person nearby, or call a trusted person or support worker. This cannot call anyone for you."; }
+    else if (kind === "emergency") { text = EMERGENCY_TEXT; }
+    else { text = "Sorry, I did not understand that in Blind Mode."; }
+    return blindSay(text);
+  }
+  var blindToggle = $("blind-toggle");
+  if (blindToggle) {
+    blindToggle.addEventListener("click", function () {
+      blindMode = !blindMode;
+      document.body.classList.toggle("blind-on", blindMode);
+      blindToggle.textContent = blindMode ? "♿ Blind Mode: On" : "♿ Blind Mode: Off";
+      blindToggle.classList.toggle("on", blindMode);
+      blindToggle.setAttribute("aria-pressed", String(blindMode));
+      if (blindMode) {
+        blindSay("Blind Mode is on. Tap a big button and I will speak the answer out loud. These are sample scenes — no camera is used, and I do not recognise or name any person.");
+      } else {
+        try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+        setResponse("Blind Mode is off. Tap a voice-command button above to try a command.");
+      }
+    });
+  }
+  var voiceToggle = $("voice-toggle");
+  if (voiceToggle) {
+    voiceToggle.addEventListener("click", function () {
+      voiceOn = !voiceOn;
+      voiceToggle.textContent = voiceOn ? "🔊 Voice: On" : "🔇 Voice: Off";
+      voiceToggle.setAttribute("aria-pressed", String(voiceOn));
+      var vs = $("voice-status");
+      if (vs) vs.textContent = voiceOn ? "Voice read-aloud: on (browser voice, if available)." : "Voice read-aloud: off. Answers are shown in large text only.";
+      if (!voiceOn) { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+    });
+  }
+  var blindButtons = document.querySelectorAll("button[data-blind]");
+  for (var b = 0; b < blindButtons.length; b++) {
+    blindButtons[b].addEventListener("click", function () {
+      runBlind(this.getAttribute("data-blind"));
+    });
+  }
+
   // --- Quick demo tour: cycles through the main screens ---
   var TOUR = [
     { name: "time", label: "Step 1 of 6 — Time: your live clock, top left." },
-    { name: "weather", label: "Step 2 of 6 — Weather: demo weather for Coolum Beach." },
-    { name: "directions", label: "Step 3 of 6 — Directions: demo route home, 2.1 km." },
+    { name: "weather", label: "Step 2 of 6 — Weather: Coolum Beach." },
+    { name: "directions", label: "Step 3 of 6 — Directions: route home, 2.1 km." },
     { name: "translate", label: "Step 4 of 6 — Translate: a simulated translation." },
-    { name: "timer", label: "Step 5 of 6 — Timer: a simulated 10-minute demo timer." },
-    { name: "music_play", label: "Step 6 of 6 — Music: simulated playback controls. Tour complete — tap again to replay." }
+    { name: "timer", label: "Step 5 of 6 — Timer: a 10-minute timer." },
+    { name: "music_play", label: "Step 6 of 6 — Music: playback controls. Tour complete — tap again to replay." }
   ];
   var tourIndex = 0;
   var tourTimer = null;
@@ -317,13 +656,42 @@
   var tourStop = $("tour-stop");
   if (tourStop) tourStop.addEventListener("click", stopTour);
 
+  // --- Screens: Display / Help / Privacy ---
+  function showScreen(name) {
+    var display = $("screen-display");
+    if (display) display.style.display = name === "display" ? "" : "none";
+    ["help", "privacy"].forEach(function (n) {
+      var el = $("screen-" + n);
+      if (el) el.style.display = n === name ? "" : "none";
+    });
+    ["display", "help", "privacy"].forEach(function (n) {
+      var btn = $("nav-" + n);
+      if (btn) btn.className = n === name ? "active" : "";
+    });
+  }
+  ["display", "help", "privacy"].forEach(function (n) {
+    var btn = $("nav-" + n);
+    if (btn) btn.addEventListener("click", function () { showScreen(n); });
+  });
+
   // Expose a tiny helper for developers testing the demo in a console.
   window.garlandGlasses = {
     runCommand: runCommand,
     commands: Object.keys(RESPONSES),
     tourSteps: TOUR.map(function (s) { return s.name; }),
     setUnits: function (u) { units = u; applyUnits(); },
-    getNotes: function () { return notes.slice(); }
+    getNotes: function () { return notes.slice(); },
+    runBlind: runBlind,
+    runEmergency: function () { return runBlind("emergency"); },
+    runVoiceEmergency: function () { return runCommand("emergency"); },
+    matchTypedCommand: matchTypedCommand,
+    runTypedCommand: runTypedCommand,
+    isBlindMode: function () { return blindMode; },
+    version: "1.5.2",
+    demoPin: DEMO_PIN,
+    tryPin: pinDigit,
+    lockGlasses: lockGlasses,
+    unlockGlasses: unlockGlasses
   };
 })();
 </script>
